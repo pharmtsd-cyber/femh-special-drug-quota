@@ -141,29 +141,35 @@ async function runDrugMasterSearch() {
     return;
   }
 
-  listEl.innerHTML = rows.map(item => {
+listEl.innerHTML = rows.map(item => {
+    const invCode = String(item.inv_code || "").trim();
     const pCode = String(item.price_code || "").trim();
     const dName = String(item.drug_name || "").trim();
-    const escapedName = dName.replace(/"/g, "&quot;");
+    const escapedInv = invCode.replace(/'/g, "\\'");
+    const escapedPrice = pCode.replace(/'/g, "\\'");
+    const escapedName = dName.replace(/"/g, "&quot;").replace(/'/g, "\\'");
     return `
       <button type="button" class="list-group-item list-group-item-action py-2 px-3 text-start"
-              onclick="selectDrugFromMaster('${pCode}', '${escapedName}')">
-        <div class="fw-bold text-primary small">批價代碼：${pCode} <span class="text-muted fw-normal">(${item.inv_code || "-"})</span></div>
+              onclick="selectDrugFromMaster('${escapedInv}', '${escapedPrice}', '${escapedName}')">
+        <div class="fw-bold text-primary small">
+          藥品代碼 (inv_code)：${invCode || "-"}
+          <span class="text-success ms-2">批價代碼 (price_code)：${pCode || "-"}</span>
+        </div>
         <div class="small text-dark">${dName}</div>
       </button>
     `;
   }).join("");
 }
 
-window.selectDrugFromMaster = function(priceCode, drugName) {
+window.selectDrugFromMaster = function(invCode, priceCode, drugName) {
   const codeInput = document.getElementById("drug-code");
   const priceInput = document.getElementById("drug-price-code");
   const nameInput = document.getElementById("drug-name");
   const listEl = document.getElementById("drug-master-results");
 
-  if (codeInput && !codeInput.readOnly) codeInput.value = priceCode.toUpperCase();
-  if (priceInput) priceInput.value = priceCode.toUpperCase();
-  if (nameInput) nameInput.value = drugName;
+  if (codeInput && !codeInput.readOnly) codeInput.value = String(invCode || "").trim().toUpperCase();
+  if (priceInput) priceInput.value = String(priceCode || "").trim().toUpperCase();
+  if (nameInput) nameInput.value = drugName || "";
   if (listEl) listEl.classList.add("d-none-important");
 };
 
