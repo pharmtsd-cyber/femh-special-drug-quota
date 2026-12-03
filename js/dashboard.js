@@ -183,6 +183,17 @@ function openDrugDashboard(code, element = null) {
 
   State.currentSelectedDrugCode = upperCode;
   switchView("drug-dashboard", element);
+
+  const controlDays = parseInt(drug["管制天數"] || 14, 10);
+  const today = new Date();
+  const startDate = new Date();
+  startDate.setDate(today.getDate() - controlDays);
+
+  const startInput = document.getElementById("single-drug-date-start");
+  const endInput = document.getElementById("single-drug-date-end");
+  if (startInput) startInput.value = getLocalYMD(startDate);
+  if (endInput) endInput.value = getLocalYMD(today);
+
   const priceCode = String(drug["批價代碼"] || "").toUpperCase();
   document.getElementById("current-drug-title").innerHTML = `${drug["藥品名稱"]} <span class="badge bg-light text-dark border fs-6">藥品碼: ${upperCode}</span> <span class="badge bg-success fs-6">批價碼: ${priceCode || "-"}</span>`;
   refreshSingleDrugDashboard();
@@ -196,7 +207,8 @@ function refreshSingleDrugDashboard() {
   const startDate = (document.getElementById("single-drug-date-start")?.value || "").replace(/-/g, "/");
   const endDate = (document.getElementById("single-drug-date-end")?.value || "").replace(/-/g, "/");
   const recordType = document.getElementById("single-drug-record-type")?.value || "ALL";
-  const statsContainer = document.getElementById("drug-dashboard-stats");
+  const trackingContainer = document.getElementById("drug-dashboard-tracking");
+  const chartsContainer = document.getElementById("drug-dashboard-charts");
 
   const trackingList = [];
   State.applications.forEach(app => {
@@ -269,8 +281,12 @@ function refreshSingleDrugDashboard() {
     }
   });
 
-  if (statsContainer && drug) {
-    statsContainer.innerHTML = trackingHtml + `
+if (trackingContainer) {
+    trackingContainer.innerHTML = trackingHtml;
+  }
+
+  if (chartsContainer && drug) {
+    chartsContainer.innerHTML = `
       <div class="card shadow-sm border-0">
         <div class="card-header bg-white border-bottom border-primary border-3 py-3">
           <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-bar-chart-line me-2"></i>${drug["藥品名稱"]} (藥品碼: ${code} / 批價碼: ${priceCode || "-"})</h5>
